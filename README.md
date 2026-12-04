@@ -5,26 +5,26 @@
 ## 1. Eleccion del dominio:
 Esta app es del gym "U.T.N: Ultimate Training Nexus", Lo usan los socios adherentes para poder ver las rutinas que los profes les asignan a cada uno de los mismo y ademas los mismos profes lo usan para poder ver el historial y estadisticas de cada socio para poder llevar a cabo un entrenamiento mas personalizado.
 
-## Modelo de datos (borrador)
+## 2. Modelo de datos 
 
 ### usuarios 
 - nombre: String
-- vigenteDesde: Date
-- rol: String
-- cuotaActiva: Boolean
+- vigenteDesde: Date (Aplica solo a los socios)
+- rol: String ("socio" o "profesor")
+- cuotaActiva: Boolean (Aplica solo a los socios)
 - email: String
 
-### Rutinas:
+### rutinas
 - nombre: String
 - asignacion: Date
-- nivel: ObjectId (ref. a niveles)
+- nivel: ObjectId (referencia a niveles)
 - socio: ObjectId (referencia a usuarios)
 - profesor: ObjectId (referencia a usuarios)
 - ejercicios: Array de objetos
-  -ejercicio: ObjectId (Ref. a Ejercicios)
-  -reps: Number
-  -peso: Number 
-  -series: Number
+   -ejercicio: ObjectId (referencia a ejercicios)
+   -repeticiones: Number
+   -peso: Number 
+   -series: Number
 
 ### niveles
 - nombre: String
@@ -91,25 +91,286 @@ Para utilizar los datos embebidos se usan en dos partes del modelo:
 
 **Historial de entrenamientos**: Dentro del array "ejerciciosRealizados" se guardan los ejercicios que el socio completó durante las sesiones junto con todos los datos que conllevan los ejercicios (series, repeticiones, y peso utilizado). Estos datos se vuelven embebidos ya que pertenecen a un entrenamiento en especifico y debe conservarse como un registro de ese momento en especifico para guardar el progreso y si quiere el socio posteriormente modificar la rutina sin alterar los datos ya guardados.
 
-## 4. Indices
-**coleccion usuarios:**
-email: unico : Permite que no se puedan registrar socios con el mismo email y buscarlos por el mismo
+## 4. Índices
+**Colección usuarios:**
+- email (único): permite que no se puedan registrar socios con el mismo email y buscarlos por el mismo.
 
 **Colección ejercicios**
-- nombre: Único: evita que se registren dos ejercicios con el mismo nombre en el catálogo. 
-- musculo: Simple: permite buscar ejercicios según el grupo muscular que trabajan.
+- nombre (único): evita que se registren dos ejercicios con el mismo nombre en el catálogo. 
+- musculo (simple): permite buscar ejercicios según el grupo muscular que trabajan.
 
-**coleccion rutinas**
-socio: simple :permitir encontrar rapidamente todas las rutinas asiganadas a un socio
-profesor: simple: facilitar la consulta de las rutinas creadas por un profesor
-nivel : Normal: permite filtrar las rutinas según su nivel de dificultad. Por ejemplo, consultar todas las rutinas de nivel intermedio.
+**Colección rutinas**
+- socio (simple): permitir encontrar rápidamente todas las rutinas asignadas a un socio.
+- profesor (simple): facilitar la consulta de las rutinas creadas por un profesor.
+- nivel (simple): permite filtrar las rutinas según su nivel de dificultad. Por ejemplo, consultar todas las rutinas de nivel intermedio.
 
 **Colección niveles**
-nombre — Único: evita que existan dos niveles con el mismo nombre, como dos registros de «Principiante».
+- nombre (único): evita que existan dos niveles con el mismo nombre, como dos registros de «Principiante».
 
-**coleccion historialEntrenamientos**
-socio y fecha:compuesto:permite consultar el historial de un socio y ordenar sus entrenamientos por fecha.  
+**Colección historialEntrenamientos**
+- socio + fecha (compuesto): permite consultar el historial de un socio y ordenar sus entrenamientos por fecha.  
 
 
+
+niveles
+  N1: Principiante, Para personas que recién comienzan a entrenar y necesitan aprender la técnica de los ejercicios.
+  N2: Intermedio, Para personas que ya tienen experiencia entrenando y dominan los movimientos básicos.
+  N3: Avanzado, Para personas con experiencia y buen dominio técnico que realizan entrenamientos de mayor exigencia.
+
+usuarios
+  U1: Valentín Pucci, valentin.pucci@gymutn.com, socio, cuotaActiva = true, vigenteDesde = 2022-01-12
+  U2: Vasco Arruabarrena, vasco.arruabarrena@gymutn.com, profesor
+  U3: Arnold Schwarzenegger, ArnoldSchwarzenegger2@gymutn.com, socio, cuotaActiva = false, vigenteDesde = 2003-03-10
+
+
+ejercicios
+  E1: Sentadilla, Ejercicio para trabajar la fuerza de las piernas, piernas
+  E2: Vuelos laterales, Ejercicio para trabajar los hombros, hombros
+  E3: Press de banca, Ejercicio para trabajar el pecho, pecho
+  E4: Remo sentado, Ejercicio para trabajar la musculatura de la espalda, espalda
+  E5: Curl bíceps, Ejercicio para trabajar los biceps, biceps
+
+
+rutinas
+  R1: Piernas y Hombros, 2025-12-12, nivel = N3, socio = U1, profesor = U2
+      ejercicios = [E1 (3, 12, 15), E2 (3, 12, 7)]
+
+  R2: Pecho y Espalda, 2025-12-12, nivel = N3, socio = U1, profesor = U2
+      ejercicios = [E3 (5, 10, 20), E4 (4, 10, 30)]
+
+  R3: Brazos, 2025-12-12, nivel = N1, socio = U1, profesor = U2 
+      ejercicios = [E5 (3, 12, 7) ]
+
+historialEntrenamientos
+  H1: socio = U1, rutina = R1, fecha = 2025-12-15
+      ejerciciosRealizados = [E1 (3, 10, 12), E2 (3, 12, 7)]
+
+  H2: socio = U1, rutina = R2, fecha = 2025-12-17
+      ejerciciosRealizados = [E3 (5, 10, 20), E4 (4, 8, 25)]
+
+  H3: socio = U1, rutina = R3, fecha = 2025-12-19
+    ejerciciosRealizados = [E5 (series completadas, repeticiones realizadas, peso utilizado)]
+
+
+
+## 5. Documentos de ejemplo
+
+### niveles 
+```json
+[
+  { 
+  "_id": "665f1a2b3c4d5e6f7a8b9c01", 
+  "nombre": "Principiante", 
+  "descripcion": "Para personas que recién comienzan a entrenar y necesitan aprender la técnica de los ejercicios." 
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9c02",
+    "nombre": "Intermedio",
+    "descripcion": "Para personas que ya tienen experiencia entrenando y dominan los movimientos básicos."
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9c03",
+    "nombre": "Avanzado",
+    "descripcion": "Para personas con experiencia y buen dominio técnico que realizan entrenamientos de mayor exigencia."
+  }
+]
+```
+
+### usuarios
+```json
+[
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9e01",
+    "nombre": "Valentín Pucci",
+    "email": "valentin.pucci@gymutn.com",
+    "rol": "socio",
+    "cuotaActiva": true,
+    "vigenteDesde": "2022-01-12"
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9e02",
+    "nombre": "Vasco Arruabarrena",
+    "email": "vasco.arruabarrena@gymutn.com",
+    "rol": "profesor"
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9e03",
+    "nombre": "Arnold Schwarzenegger",
+    "email": "arnoldschwarzenegger2@gymutn.com",
+    "rol": "socio",
+    "cuotaActiva": false,
+    "vigenteDesde": "2003-03-10"
+  }
+]
+
+```
+
+### ejercicios
+```json
+[
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9d01", 
+    "nombre": "Sentadilla", 
+    "descripcion": "Ejercicio para trabajar la fuerza de las piernas", 
+    "musculo": "piernas"
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9d02", 
+    "nombre": "Vuelos laterales", 
+    "descripcion": "Ejercicio para trabajar los hombros", 
+    "musculo": "hombros"
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9d03",
+    "nombre": "Press de banca", 
+    "descripcion": "Ejercicio para trabajar el pecho", 
+    "musculo": "pecho"
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9d04", 
+    "nombre": "Remo sentado", 
+    "descripcion": "Ejercicio para trabajar la musculatura de la espalda", 
+    "musculo": "espalda"
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9d05", 
+    "nombre": "Curl bíceps", 
+    "descripcion": "Ejercicio para trabajar los bíceps", 
+    "musculo": "bíceps"
+  }
+]
+```
+
+
+### rutinas
+```json
+[
+  {
+  "_id": "665f1a2b3c4d5e6f7a8b9f01",
+  "nombre": "Piernas y Hombros",
+  "asignacion": "2025-12-12",
+  "nivel": "665f1a2b3c4d5e6f7a8b9c03",
+  "socio": "665f1a2b3c4d5e6f7a8b9e01",
+  "profesor": "665f1a2b3c4d5e6f7a8b9e02",
+  "ejercicios": [
+    {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d01",
+      "series": 3,
+      "repeticiones": 12,
+      "peso": 15
+    },
+    {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d02",
+      "series": 3,
+      "repeticiones": 12,
+      "peso": 7
+    }
+  ]
+  },
+
+  {
+  "_id": "665f1a2b3c4d5e6f7a8b9f02",
+  "nombre": "Pecho y Espalda",
+  "asignacion": "2025-12-12",
+  "nivel": "665f1a2b3c4d5e6f7a8b9c03",
+  "socio": "665f1a2b3c4d5e6f7a8b9e01",
+  "profesor": "665f1a2b3c4d5e6f7a8b9e02",
+  "ejercicios": [
+    {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d03",
+      "series": 5,
+      "repeticiones": 10,
+      "peso": 20
+    },
+    {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d04",
+      "series": 4,
+      "repeticiones": 10,
+      "peso": 30
+    }
+  ]
+  },
+
+  {
+  "_id": "665f1a2b3c4d5e6f7a8b9f03",
+  "nombre": "Brazos",
+  "asignacion": "2025-12-12",
+  "nivel": "665f1a2b3c4d5e6f7a8b9c01",
+  "socio": "665f1a2b3c4d5e6f7a8b9e01",
+  "profesor": "665f1a2b3c4d5e6f7a8b9e02",
+  "ejercicios": [
+    {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d05",
+      "series": 3,
+      "repeticiones": 12,
+      "peso": 7
+    }
+  ]
+  }  
+]
+
+```
+### historialEntrenamientos
+```json
+[
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9a01",
+    "socio": "665f1a2b3c4d5e6f7a8b9e01",
+    "rutina": "665f1a2b3c4d5e6f7a8b9f01",
+    "fecha": "2025-12-23",
+    "ejerciciosRealizados": 
+    [
+      {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d01",
+      "seriesCompletadas": 3,
+      "repeticionesRealizadas": 10,
+      "pesoUtilizado": 20
+     },
+     {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d02",
+      "seriesCompletadas": 3,
+      "repeticionesRealizadas": 12,
+      "pesoUtilizado": 7
+    }
+    ]
+  },
+
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9a02",
+    "socio": "665f1a2b3c4d5e6f7a8b9e01",
+    "rutina": "665f1a2b3c4d5e6f7a8b9f02",
+    "fecha": "2025-12-15",
+    "ejerciciosRealizados": [
+      {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d03",
+      "seriesCompletadas": 5,
+      "repeticionesRealizadas": 10,
+      "pesoUtilizado": 12
+     },
+     {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d04",
+      "seriesCompletadas": 4,
+      "repeticionesRealizadas": 8,
+      "pesoUtilizado": 25
+    }
+    ]
+  },
+  {
+    "_id": "665f1a2b3c4d5e6f7a8b9a03",
+    "socio": "665f1a2b3c4d5e6f7a8b9e01",
+    "rutina": "665f1a2b3c4d5e6f7a8b9f03",
+    "fecha": "2025-12-30",
+    "ejerciciosRealizados": [
+      {
+      "ejercicio": "665f1a2b3c4d5e6f7a8b9d05",
+      "seriesCompletadas": 4,
+      "repeticionesRealizadas": 10,
+      "pesoUtilizado": 7
+     }
+    ]
+  }
+
+]
+```
 
 
